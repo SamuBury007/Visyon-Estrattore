@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Estrazione Video</title>
+</head>
+<body>
+  <h2>Inserisci link da vixsrc.to</h2>
+  <input id="link" style="width: 60%;" placeholder="https://vixsrc.to/movie/213121/">
+  <button onclick="estrai()">Estrai</button>
+
+  <div id="result" style="margin-top: 20px;"></div>
+
+  <script>
+    async function estrai() {
+      const url = document.getElementById("link").value;
+      const res = await fetch("/api/estrai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+
+      const data = await res.json();
+      const container = document.getElementById("result");
+
+      if (data.success) {
+        container.innerHTML = `
+          <video controls width="100%" src="${data.videoUrl}"></video>
+          <br>
+          <a href="${data.videoUrl}" download>Scarica Video</a>
+        `;
+      } else {
+        container.innerHTML = `<p>Errore: ${data.error}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
